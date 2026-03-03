@@ -153,7 +153,150 @@ class AKShareSource:
 
 
 # ─────────────────────────────────────────────────────────
-# 3. Futu — 盘中实时 K线订阅
+# 3. AKShare 轮询 — 沪深 A股盘中实时 K线（美国 IP 可用）
+# ─────────────────────────────────────────────────────────
+class AKSharePollingSource:
+    """
+    AKShare 轮询版实时数据源，接口与 FutuSource 完全兼容。
+
+    适用场景：
+      - 服务器位于美国等境外，Futu API 对沪深数据有地区限制
+      - 无法或不便安装 FutuOpenD 网关
+
+    原理：
+      定期调用 AKShare stock_zh_a_minute 接口，
+      比对上次已发送的 K 线时间戳，检测新收盘 K 线并触发回调。
+      对 15min/30min 级别，建议 poll_interval=20s，延迟可控。
+
+    限制：
+      - 仅支持 A 股（SH/SZ/BJ）分钟线
+      - 历史初始化深度约 5 个交易日（AKShare 接口限制）
+      - 数据无复权
+    """
+
+    _FREQ_MINUTES = {
+        "1分钟": 1, "5分钟": 5, "15分钟": 15, "30分钟": 30, "60分钟": 60,
+    }
+
+    def __init__(self, poll_interval: int = 20):
+        """
+        :param poll_interval: 轮询间隔（秒）。
+                              建议 15–30s；过短会频繁请求 AKShare，
+                              过长可能漏报（极少见于 15min 级别）。
+        """
+        self.poll_interval = poll_interval
+        self._ak = AKShareSource()
+        self._handler_cb: Optional[Callable] = None
+        self._subscriptions: List[tuple] = []     # [(code, freq), ...]
+        self._last_dt: dict = {}                  # {(code, freq.value): datetime}
+        self._running = False
+        self._thread = None
+
+    def connect(self):
+        """兼容 FutuSource 接口，无需实际连接"""
+        return self
+
+    def set_bar_callback(self, callback: Callable[[str, Freq, "RawBar"], None]):
+        """设置 K 线回调，签名与 FutuSource 相同"""
+        self._handler_cb = callback
+
+    def subscribe(self, codes: List[str], freqs: List[Freq]):
+        """
+        订阅实时 K 线。
+        首次调用时记录当前最新 K 线时间戳，避免将历史数据误发为新 K 线。
+        """
+        self._subscriptions = [(code, freq) for code in codes for freq in freqs]
+        for code, freq in self._subscriptions:
+            key = (code, freq.value)
+            if key not in self._last_dt:
+                try:
+                    bars = self._ak.get_a_minute(code, freq)
+                    self._last_dt[key] = bars[-1].dt if bars else None
+                except Exception:
+                    self._last_dt[key] = None
+        if not self._running:
+            self._start_polling()
+        return 0, "OK"
+
+    def get_history_bars(self, futu_code: str, freq: Freq,
+                         num: int = 500) -> List[RawBar]:
+        """
+        返回历史 K 线用于初始化 CZSC 对象。
+        AKShare 约 5 个交易日，15min 级别约 80 根，满足基础缠论初始化。
+        """
+        return self._ak.get_a_minute(futu_code, freq)
+
+    def close(self):
+        """停止轮询线程"""
+        self._running = False
+        if self._thread and self._thread.is_alive():
+            self._thread.join(timeout=5)
+
+    # ── 内部轮询逻辑 ──────────────────────────────────────
+
+    def _start_polling(self):
+        import threading
+        self._running = True
+        self._thread = threading.Thread(target=self._poll_loop, daemon=True)
+        self._thread.start()
+
+    def _poll_loop(self):
+        import time
+        while self._running:
+            try:
+                self._poll_once()
+            except Exception:
+                pass
+            time.sleep(self.poll_interval)
+
+    def _poll_once(self):
+        now = datetime.now()
+        for code, freq in self._subscriptions:
+            try:
+                bars = self._ak.get_a_minute(code, freq)
+                if not bars:
+                    continue
+                key = (code, freq.value)
+                last_dt = self._last_dt.get(key)
+                delta_min = self._FREQ_MINUTES.get(freq.value, 15)
+                for bar in bars:
+                    # 只发射已收盘 K 线：K 线结束时刻 < 当前时刻
+                    bar_end = bar.dt + pd.Timedelta(minutes=delta_min)
+                    if bar_end > now:
+                        continue
+                    if last_dt is None or bar.dt > last_dt:
+                        last_dt = bar.dt
+                        self._last_dt[key] = bar.dt
+                        if self._handler_cb:
+                            self._handler_cb(code, freq, bar)
+            except Exception:
+                pass
+
+
+# ─────────────────────────────────────────────────────────
+# 数据源工厂 — 根据配置自动选择实时数据源
+# ─────────────────────────────────────────────────────────
+def create_realtime_source(use_futu: bool = True,
+                            futu_host: str = "127.0.0.1",
+                            futu_port: int = 11111,
+                            poll_interval: int = 20):
+    """
+    实时数据源工厂函数。
+
+    :param use_futu:      True → FutuSource（需本地 FutuOpenD，境内 IP）
+                          False → AKSharePollingSource（无需 OpenD，美国 IP 可用）
+    :param futu_host:     FutuOpenD 地址（use_futu=True 时有效）
+    :param futu_port:     FutuOpenD 端口（use_futu=True 时有效）
+    :param poll_interval: 轮询间隔秒数（use_futu=False 时有效）
+    :return: 已 connect() 的数据源对象
+    """
+    if use_futu:
+        return FutuSource(host=futu_host, port=futu_port).connect()
+    return AKSharePollingSource(poll_interval=poll_interval).connect()
+
+
+# ─────────────────────────────────────────────────────────
+# 4. Futu — 盘中实时 K线订阅（需境内 IP + FutuOpenD）
 # ─────────────────────────────────────────────────────────
 class FutuSource:
     """

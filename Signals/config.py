@@ -6,9 +6,18 @@
 # ── Tushare ──────────────────────────────────────────────
 TUSHARE_TOKEN = "35671ecb7ef3524dfcb8f352ad8eabbc9c139b26224b7072363da502"
 
-# ── Futu OpenD ───────────────────────────────────────────
+# ── 实时数据源选择 ────────────────────────────────────────
+# USE_FUTU = True  : 使用 FutuSource（需本地运行 FutuOpenD，适合境内 IP）
+# USE_FUTU = False : 使用 AKSharePollingSource（无需 OpenD，美国/境外 IP 可用）
+USE_FUTU = False
+
+# ── Futu OpenD（USE_FUTU=True 时有效）────────────────────
 FUTU_HOST = "127.0.0.1"
 FUTU_PORT = 11111
+
+# ── AKShare 轮询配置（USE_FUTU=False 时有效）─────────────
+# 轮询间隔（秒）。15min K线建议 20s，30min K线可适当放宽到 30s。
+AKSHARE_POLL_INTERVAL = 20
 
 # ── 飞书机器人 ────────────────────────────────────────────
 # 在飞书开放平台创建机器人后填入
