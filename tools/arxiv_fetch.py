@@ -130,6 +130,25 @@ def signal_scan(papers: list[dict], signals: list[str]) -> dict:
     }
 
 
+def check_connection() -> dict:
+    """Verify arXiv API is reachable."""
+    try:
+        with httpx.Client(timeout=10) as client:
+            resp = client.get(
+                ARXIV_API,
+                params={"search_query": "cat:cs.LG", "max_results": 1},
+            )
+            if resp.status_code == 200:
+                root = ET.fromstring(resp.text)
+                ns = {"atom": "http://www.w3.org/2005/Atom"}
+                entries = root.findall("atom:entry", ns)
+                return {"status": "ok", "papers_found": len(entries)}
+            else:
+                return {"status": "error", "http_code": resp.status_code}
+    except Exception as e:
+        return {"status": "error", "error": str(e)}
+
+
 def main():
     parser = argparse.ArgumentParser(description="Fetch arXiv papers")
     parser.add_argument("--categories", help="Comma-separated arXiv categories (e.g. cs.LG,cs.AI)")
@@ -138,7 +157,14 @@ def main():
     parser.add_argument("--max-results", type=int, default=50, help="Max papers to fetch")
     parser.add_argument("--signal-scan", action="store_true", help="Run signal frequency scan")
     parser.add_argument("--signals", help="Comma-separated signal keywords for --signal-scan")
+    parser.add_argument("--check", action="store_true", help="Check if arXiv API is reachable")
     args = parser.parse_args()
+
+    if args.check:
+        result = check_connection()
+        json.dump(result, sys.stdout, indent=2)
+        print()
+        return
 
     categories = args.categories.split(",") if args.categories else None
 

@@ -5,6 +5,7 @@
   python tools/blog_fetch.py --source nvidia --days 7
   python tools/blog_fetch.py --all --days 14
   python tools/blog_fetch.py --source nvidia --signal-scan --signals "HBM,FP8,Blackwell"
+  python tools/blog_fetch.py --check-sources          # 验证所有 RSS 源是否可用
 
 输出: JSON array of {title, url, date, source, summary}
 """
@@ -201,6 +202,41 @@ def signal_scan(posts: list[dict], signals: list[str]) -> dict:
     }
 
 
+def check_sources() -> list[dict]:
+    """Verify which RSS sources are reachable and return valid feed info."""
+    results = []
+    with httpx.Client(timeout=15, follow_redirects=True) as client:
+        for key, src in BLOG_SOURCES.items():
+            entry = {"key": key, "name": src["name"], "url": src["url"]}
+            try:
+                resp = client.get(src["url"])
+                entry["status"] = resp.status_code
+                if resp.status_code == 200:
+                    # Try parsing to confirm it's a valid feed
+                    try:
+                        root = ET.fromstring(resp.text)
+                        # Count items
+                        items = root.iter("item")
+                        n_rss = sum(1 for _ in items)
+                        ns = {"atom": "http://www.w3.org/2005/Atom"}
+                        entries = root.findall("atom:entry", ns)
+                        n_atom = len(entries)
+                        entry["posts_found"] = n_rss + n_atom
+                        entry["valid_feed"] = (n_rss + n_atom) > 0
+                    except ET.ParseError:
+                        entry["valid_feed"] = False
+                        entry["error"] = "Not valid XML"
+                else:
+                    entry["valid_feed"] = False
+                    entry["error"] = f"HTTP {resp.status_code}"
+            except Exception as e:
+                entry["status"] = 0
+                entry["valid_feed"] = False
+                entry["error"] = str(e)
+            results.append(entry)
+    return results
+
+
 def main():
     parser = argparse.ArgumentParser(description="Fetch tech company blog posts")
     parser.add_argument("--source", help="Blog source (nvidia, google_ai, meta_ai, openai, deepmind, huggingface)")
@@ -208,7 +244,22 @@ def main():
     parser.add_argument("--days", type=int, default=7, help="Look back N days")
     parser.add_argument("--signal-scan", action="store_true", help="Run signal frequency scan")
     parser.add_argument("--signals", help="Comma-separated signal keywords")
+    parser.add_argument("--check-sources", action="store_true", help="Verify all RSS sources are reachable")
     args = parser.parse_args()
+
+    # Check sources mode
+    if args.check_sources:
+        results = check_sources()
+        json.dump(results, sys.stdout, ensure_ascii=False, indent=2)
+        print()
+        # Print summary to stderr
+        ok = sum(1 for r in results if r.get("valid_feed"))
+        print(f"\n{ok}/{len(results)} sources are working:", file=sys.stderr)
+        for r in results:
+            status = "OK" if r.get("valid_feed") else "FAILED"
+            detail = f"{r.get('posts_found', 0)} posts" if r.get("valid_feed") else r.get("error", "unknown")
+            print(f"  [{status}] {r['name']}: {detail}", file=sys.stderr)
+        return
 
     if args.all:
         sources = list(BLOG_SOURCES.keys())
