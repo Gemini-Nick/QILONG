@@ -1,11 +1,31 @@
 {
-  "last_run": null,
-  "total_runs": 0,
-  "last_search_queries": [],
-  "trending_signals": {},
+  "last_run": "2026-03-21",
+  "total_runs": 1,
+  "last_search_queries": [
+    "LLM inference optimization",
+    "HBM memory AI training",
+    "FP8 quantization training",
+    "AI agent framework 2025",
+    "speculative decoding LLM",
+    "MoE mixture of experts inference",
+    "edge AI deployment optimization"
+  ],
+  "trending_signals": {
+    "CUDA": "stable",
+    "FP8": "rising",
+    "MoE": "rising",
+    "Blackwell": "rising",
+    "speculative decoding": "rising",
+    "HBM": "stable",
+    "Multi-GPU": "stable",
+    "ROCm": "stable",
+    "AMX": "emerging"
+  },
   "next_focus": [
-    "AI 算力基础设施趋势",
-    "光互连和 CPO 技术进展",
-    "推理优化技术采用率"
+    "arXiv MoE 通信优化论文 (NVLink AlltoAll)",
+    "Blackwell FP4 部署进展及对 HBM 需求影响",
+    "Intel AMX 生态扩展到更多推理框架",
+    "Speculative Decoding 对推理芯片采购节奏影响",
+    "KV Cache 分离式架构 (LMCache/HiCache)"
   ]
 }
