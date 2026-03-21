@@ -112,7 +112,7 @@ def check_github():
 
 
 def check_arxiv():
-    """Check arXiv API."""
+    """Check arXiv API (with GitHub fallback)."""
     print("\n" + "=" * 50)
     print("4. arXiv API")
     print("=" * 50)
@@ -122,7 +122,11 @@ def check_arxiv():
         try:
             data = json.loads(out)
             if data.get("status") == "ok":
-                print(f"  [OK] arXiv API 连通")
+                method = data.get("method", "arxiv_api")
+                if method == "github_fallback":
+                    print(f"  [OK] arXiv via GitHub 回退 (arXiv API 不可达，使用 GitHub 搜索替代)")
+                else:
+                    print(f"  [OK] arXiv API 直连")
                 return True
         except json.JSONDecodeError:
             pass
@@ -142,9 +146,13 @@ def check_blogs():
             data = json.loads(out)
             working = sum(1 for r in data if r.get("valid_feed"))
             total = len(data)
+            method = data[0].get("method", "rss") if data else "unknown"
+            if method == "github_fallback":
+                print(f"  [INFO] RSS 不可达，使用 GitHub 活动扫描替代")
             for r in data:
                 if r.get("valid_feed"):
-                    print(f"  [OK] {r['name']} — {r.get('posts_found', 0)} 篇文章")
+                    note = r.get("note", f"{r.get('posts_found', 0)} 篇文章")
+                    print(f"  [OK] {r['name']} — {note}")
                 else:
                     print(f"  [FAIL] {r['name']} — {r.get('error', 'unknown')}")
             return working > 0
