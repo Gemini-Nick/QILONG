@@ -37,14 +37,10 @@ pip install httpx pyyaml python-dotenv
 cp .env.example .env
 # 编辑 .env 填入你的 GitHub Personal Access Token
 
-# 3. 验证所有数据源是否可用
-python tools/arxiv_fetch.py --check              # arXiv API
-python tools/blog_fetch.py --check-sources        # 博客 RSS 源
-python tools/github_search.py "AI" --limit 3      # GitHub Search API
-python tools/github_trending.py --since daily      # GitHub Trending
-python tools/supply_chain_match.py --keywords "HBM" # 产业链匹配
+# 3. 一键验证所有数据源
+python tools/check_all.py
 
-# 4. 触发完整研究循环
+# 4. 全部通过后，触发完整研究循环
 claude -p "run autoresearch"
 ```
 
