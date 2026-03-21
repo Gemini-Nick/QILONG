@@ -19,7 +19,7 @@ from urllib.parse import quote
 
 import httpx
 
-ARXIV_API = "http://export.arxiv.org/api/query"
+ARXIV_API = "https://export.arxiv.org/api/query"
 
 
 def fetch_arxiv(
@@ -47,7 +47,7 @@ def fetch_arxiv(
         "sortOrder": "descending",
     }
 
-    with httpx.Client(timeout=30) as client:
+    with httpx.Client(timeout=30, follow_redirects=True) as client:
         resp = client.get(ARXIV_API, params=params)
         resp.raise_for_status()
 
@@ -133,7 +133,7 @@ def signal_scan(papers: list[dict], signals: list[str]) -> dict:
 def check_connection() -> dict:
     """Verify arXiv API is reachable."""
     try:
-        with httpx.Client(timeout=10) as client:
+        with httpx.Client(timeout=10, follow_redirects=True) as client:
             resp = client.get(
                 ARXIV_API,
                 params={"search_query": "cat:cs.LG", "max_results": 1},
