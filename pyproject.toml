@@ -1,0 +1,13 @@
+[project]
+name = "autoresearch"
+version = "0.1.0"
+description = "CC-Native 科技产业链研究系统"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.27",
+    "python-dotenv>=1.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]

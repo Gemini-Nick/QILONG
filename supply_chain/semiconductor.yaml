@@ -1,0 +1,84 @@
+domain: "半导体设备与材料"
+description: "芯片制造的上游：设备、材料、EDA，受益于整体半导体资本开支增长"
+
+trends:
+  - name: "先进制程持续推进 (3nm → 2nm → A14)"
+    description: |
+      逻辑芯片制程持续微缩。
+      每一代新制程推动设备和材料需求升级。
+    signals:
+      - "2nm"
+      - "GAA"
+      - "gate-all-around"
+      - "nanosheet"
+      - "CFET"
+      - "backside power"
+      - "advanced node"
+    stage: "growing"
+    chain:
+      - role: 光刻设备
+        companies:
+          - {name: ASML, ticker: "ASML", market: EU}
+      - role: 刻蚀/沉积设备
+        companies:
+          - {name: Applied Materials, ticker: "AMAT", market: US}
+          - {name: Lam Research, ticker: "LRCX", market: US}
+          - {name: Tokyo Electron, ticker: "8035.T", market: JP}
+      - role: 检测设备
+        companies:
+          - {name: KLA, ticker: "KLAC", market: US}
+          - {name: Lasertec, ticker: "6920.T", market: JP}
+      - role: 半导体材料
+        companies:
+          - {name: 信越化学, ticker: "4063.T", market: JP, note: "硅片"}
+          - {name: SUMCO, ticker: "3436.T", market: JP, note: "硅片"}
+          - {name: JSR, ticker: "4185.T", market: JP, note: "光刻胶"}
+
+  - name: "先进封装技术 (Chiplet / 3D 封装)"
+    description: |
+      Chiplet 架构 + 2.5D/3D 封装成为性能提升的关键路径。
+      CoWoS、InFO 等封装技术产能成为瓶颈。
+    signals:
+      - "chiplet"
+      - "CoWoS"
+      - "InFO"
+      - "2.5D packaging"
+      - "3D packaging"
+      - "advanced packaging"
+      - "interposer"
+      - "hybrid bonding"
+    stage: "growing"
+    chain:
+      - role: 先进封装代工
+        companies:
+          - {name: TSMC, ticker: "2330.TW", market: TW, note: "CoWoS 产能瓶颈"}
+          - {name: ASE, ticker: "3711.TW", market: TW}
+          - {name: Amkor, ticker: "AMKR", market: US}
+      - role: 封装设备
+        companies:
+          - {name: Disco, ticker: "6146.T", market: JP, note: "切割/研磨"}
+          - {name: Besi, ticker: "BESI.AS", market: EU, note: "混合键合"}
+      - role: 封装基板
+        companies:
+          - {name: Ibiden, ticker: "4062.T", market: JP}
+          - {name: Shinko, ticker: "6967.T", market: JP}
+          - {name: 欣兴电子, ticker: "3037.TW", market: TW}
+
+  - name: "EDA 与芯片设计自动化"
+    description: |
+      AI 辅助芯片设计、更复杂的设计规则推动 EDA 工具需求增长。
+    signals:
+      - "EDA"
+      - "electronic design automation"
+      - "chip design"
+      - "RTL"
+      - "synthesis"
+      - "place and route"
+      - "AI for chip design"
+    stage: "mature"
+    chain:
+      - role: EDA 工具
+        companies:
+          - {name: Synopsys, ticker: "SNPS", market: US}
+          - {name: Cadence, ticker: "CDNS", market: US}
+          - {name: Siemens EDA, ticker: "SIE.DE", market: EU, note: "原 Mentor"}

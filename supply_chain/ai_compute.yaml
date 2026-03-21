@@ -1,0 +1,76 @@
+domain: "AI 算力"
+description: "AI 训练和推理所需的计算基础设施，包括芯片设计、内存、封装"
+
+trends:
+  - name: "HBM 高带宽内存需求爆发"
+    description: |
+      大模型训练和推理对内存带宽需求急剧增长。
+      HBM3E → HBM4 演进，单卡内存容量和带宽持续提升。
+    signals:
+      - "HBM"
+      - "HBM3E"
+      - "HBM4"
+      - "high bandwidth memory"
+      - "memory bandwidth"
+    stage: "growing"
+    chain:
+      - role: HBM 制造
+        companies:
+          - {name: SK Hynix, ticker: "000660.KS", market: KR}
+          - {name: Samsung, ticker: "005930.KS", market: KR}
+          - {name: Micron, ticker: "MU", market: US}
+      - role: 先进封装 (CoWoS)
+        companies:
+          - {name: TSMC, ticker: "2330.TW", market: TW}
+      - role: 封装测试
+        companies:
+          - {name: ASE, ticker: "3711.TW", market: TW}
+          - {name: 长电科技, ticker: "600584.SH", market: CN}
+
+  - name: "AI 芯片架构演进"
+    description: |
+      从通用 GPU 到专用 AI 加速器。
+      NVIDIA 持续迭代，AMD/Intel/定制芯片追赶。
+    signals:
+      - "GPU architecture"
+      - "AI accelerator"
+      - "TPU"
+      - "NPU"
+      - "custom silicon"
+      - "CUDA"
+      - "Blackwell"
+      - "Hopper"
+    stage: "growing"
+    chain:
+      - role: 芯片设计
+        companies:
+          - {name: NVIDIA, ticker: "NVDA", market: US}
+          - {name: AMD, ticker: "AMD", market: US}
+          - {name: Intel, ticker: "INTC", market: US}
+      - role: 芯片代工
+        companies:
+          - {name: TSMC, ticker: "2330.TW", market: TW}
+          - {name: Samsung Foundry, ticker: "005930.KS", market: KR}
+      - role: IP 授权
+        companies:
+          - {name: ARM, ticker: "ARM", market: US}
+
+  - name: "FP8/FP4 低精度训练普及"
+    description: |
+      混合精度训练从 FP16 → FP8 → FP4 演进。
+      降低算力需求的同时对硬件精度支持提出新要求。
+    signals:
+      - "FP8"
+      - "FP4"
+      - "mixed precision"
+      - "quantization-aware training"
+      - "low precision training"
+    stage: "early"
+    chain:
+      - role: 原生支持 FP8 的芯片
+        companies:
+          - {name: NVIDIA, ticker: "NVDA", market: US, note: "H100/B100 原生 FP8"}
+      - role: 训练框架
+        companies:
+          - {name: Meta, ticker: "META", market: US, note: "PyTorch"}
+          - {name: Google, ticker: "GOOGL", market: US, note: "JAX/XLA"}

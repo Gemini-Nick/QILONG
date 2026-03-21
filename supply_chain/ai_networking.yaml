@@ -1,0 +1,79 @@
+domain: "AI 网络"
+description: "AI 集群的网络互连，包括光模块、交换芯片、光互连技术"
+
+trends:
+  - name: "800G → 1.6T 光模块升级"
+    description: |
+      AI 集群规模扩大推动数据中心网络带宽升级。
+      800G 正在部署，1.6T 进入研发/试产阶段。
+    signals:
+      - "800G"
+      - "1.6T"
+      - "optical transceiver"
+      - "光模块"
+      - "data center networking"
+    stage: "growing"
+    chain:
+      - role: 光模块
+        companies:
+          - {name: 中际旭创, ticker: "300308.SZ", market: CN}
+          - {name: 新易盛, ticker: "300502.SZ", market: CN}
+          - {name: Coherent, ticker: "COHR", market: US}
+          - {name: II-VI (now Coherent), market: US, note: "已并入 Coherent"}
+      - role: 光芯片 (EML/VCSEL)
+        companies:
+          - {name: 源杰科技, ticker: "688498.SH", market: CN}
+          - {name: Lumentum, ticker: "LITE", market: US}
+      - role: 光器件/连接器
+        companies:
+          - {name: 天孚通信, ticker: "300394.SZ", market: CN}
+          - {name: 住友电工, ticker: "5802.T", market: JP}
+      - role: 交换芯片
+        companies:
+          - {name: Broadcom, ticker: "AVGO", market: US}
+          - {name: Marvell, ticker: "MRVL", market: US}
+
+  - name: "CPO 共封装光学"
+    description: |
+      将光引擎直接封装到交换芯片上，大幅降低功耗和延迟。
+      目前处于早期商用阶段，是下一代数据中心互连的关键技术。
+    signals:
+      - "co-packaged optics"
+      - "CPO"
+      - "silicon photonics"
+      - "optical I/O"
+      - "in-package optics"
+    stage: "early"
+    chain:
+      - role: CPO 方案设计
+        companies:
+          - {name: Broadcom, ticker: "AVGO", market: US}
+          - {name: Marvell, ticker: "MRVL", market: US}
+      - role: 硅光芯片制造
+        companies:
+          - {name: TSMC, ticker: "2330.TW", market: TW}
+          - {name: GlobalFoundries, ticker: "GFS", market: US}
+      - role: 光引擎
+        companies:
+          - {name: Ranovus, market: US, note: "创业公司"}
+          - {name: Ayar Labs, market: US, note: "创业公司"}
+
+  - name: "CXL 内存互连"
+    description: |
+      Compute Express Link 实现 CPU/GPU/内存池化。
+      解决大模型对内存容量的需求瓶颈。
+    signals:
+      - "CXL"
+      - "Compute Express Link"
+      - "memory pooling"
+      - "memory disaggregation"
+    stage: "early"
+    chain:
+      - role: CXL 控制器
+        companies:
+          - {name: Samsung, ticker: "005930.KS", market: KR}
+          - {name: SK Hynix, ticker: "000660.KS", market: KR}
+      - role: CXL 交换芯片
+        companies:
+          - {name: Broadcom, ticker: "AVGO", market: US}
+          - {name: Microchip, ticker: "MCHP", market: US}

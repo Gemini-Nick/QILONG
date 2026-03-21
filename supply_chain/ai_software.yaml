@@ -1,0 +1,86 @@
+domain: "AI 软件栈"
+description: "AI 开发和部署的软件生态，从框架到云服务到应用层"
+
+trends:
+  - name: "AI Agent 框架爆发"
+    description: |
+      从单次推理到自主 Agent。LLM 驱动的 Agent 系统快速增长，
+      带动 API 调用量和推理算力需求指数级增长。
+    signals:
+      - "AI agent"
+      - "autonomous agent"
+      - "tool use"
+      - "function calling"
+      - "multi-agent"
+      - "agentic"
+      - "ReAct"
+      - "agent framework"
+    stage: "growing"
+    chain:
+      - role: LLM 提供商 (API 调用量受益)
+        companies:
+          - {name: OpenAI, market: US, note: "未上市"}
+          - {name: Anthropic, market: US, note: "未上市"}
+          - {name: Google, ticker: "GOOGL", market: US}
+      - role: 云基础设施 (推理算力)
+        companies:
+          - {name: Microsoft Azure, ticker: "MSFT", market: US}
+          - {name: AWS, ticker: "AMZN", market: US}
+          - {name: Google Cloud, ticker: "GOOGL", market: US}
+      - role: Agent 平台/工具
+        companies:
+          - {name: LangChain, market: US, note: "未上市"}
+          - {name: Salesforce, ticker: "CRM", market: US, note: "Agentforce"}
+
+  - name: "推理优化技术"
+    description: |
+      模型部署从追求精度转向追求效率。
+      量化、蒸馏、推测解码等技术降低推理成本，
+      可能改变硬件需求结构（从大 GPU 到小 GPU / 专用芯片）。
+    signals:
+      - "inference optimization"
+      - "model quantization"
+      - "GPTQ"
+      - "AWQ"
+      - "speculative decoding"
+      - "knowledge distillation"
+      - "model pruning"
+      - "TensorRT"
+      - "vLLM"
+    stage: "growing"
+    chain:
+      - role: 推理芯片 (可能不需要最高端 GPU)
+        companies:
+          - {name: NVIDIA, ticker: "NVDA", market: US}
+          - {name: AMD, ticker: "AMD", market: US, note: "MI300X 推理性价比"}
+          - {name: Groq, market: US, note: "未上市，LPU 架构"}
+      - role: 边缘推理芯片
+        companies:
+          - {name: Qualcomm, ticker: "QCOM", market: US}
+          - {name: Apple, ticker: "AAPL", market: US, note: "Apple Silicon"}
+          - {name: MediaTek, ticker: "2454.TW", market: TW}
+
+  - name: "边缘 AI / 端侧推理"
+    description: |
+      AI 从云端走向终端设备。手机、PC、IoT 设备本地运行模型。
+      对端侧芯片的 AI 算力和内存提出新要求。
+    signals:
+      - "edge AI"
+      - "on-device"
+      - "on-device inference"
+      - "MLX"
+      - "ONNX Runtime"
+      - "TFLite"
+      - "llama.cpp"
+      - "small language model"
+    stage: "early"
+    chain:
+      - role: 端侧 SoC
+        companies:
+          - {name: Qualcomm, ticker: "QCOM", market: US}
+          - {name: Apple, ticker: "AAPL", market: US}
+          - {name: MediaTek, ticker: "2454.TW", market: TW}
+      - role: 端侧内存 (LPDDR)
+        companies:
+          - {name: Samsung, ticker: "005930.KS", market: KR}
+          - {name: SK Hynix, ticker: "000660.KS", market: KR}
