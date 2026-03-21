@@ -30,17 +30,20 @@ arXiv 论文 / GitHub 项目 / 公司技术博客 (NVIDIA, Google, Meta...)
 ## 快速开始
 
 ```bash
-# 1. 安装依赖
-pip install httpx pyyaml python-dotenv
+# 1. 安装 uv (如果还没有)
+curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# 2. 配置 GitHub Token (提高 API 速率限制)
+# 2. 安装依赖 (自动创建 venv)
+uv sync
+
+# 3. 配置 GitHub Token (提高 API 速率限制)
 cp .env.example .env
 # 编辑 .env 填入你的 GitHub Personal Access Token
 
-# 3. 一键验证所有数据源
-python tools/check_all.py
+# 4. 一键验证所有数据源
+uv run python tools/check_all.py
 
-# 4. 全部通过后，触发完整研究循环
+# 5. 全部通过后，触发完整研究循环
 claude -p "run autoresearch"
 ```
 
@@ -109,6 +112,6 @@ data-flow/
 **CC 是研究员大脑，Python 工具是手脚，YAML 图谱是产业链认知沉淀。**
 
 - 不需要 Anthropic API Key — CC 本身就是 AI 引擎
-- 极简依赖 — 只需 `httpx` + `pyyaml`
+- 极简依赖 — 只需 `httpx` + `pyyaml`，`uv sync` 一键搞定
 - 信号驱动 — 不是泛泛找项目，而是追踪技术采用曲线推导产业需求
 - 全球视野 — 产业链映射覆盖中/美/台/日/韩
